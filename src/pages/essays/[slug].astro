@@ -1,0 +1,340 @@
+---
+import { getCollection, getEntry } from 'astro:content';
+
+export async function getStaticPaths() {
+  const essays = await getCollection('essays', ({ data }) => !data.draft);
+  return essays.map((essay) => ({ params: { slug: essay.slug }, props: { essay } }));
+}
+
+const { essay } = Astro.props;
+const { Content } = await essay.render();
+
+function formatDate(date: Date) {
+  return date.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+}
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content={essay.data.tagline} />
+    <title>{essay.data.title} — 9six3.dev</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;1,300&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+
+    <style>
+      *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+      :root {
+        --bg:        #09090f;
+        --bg-2:      #10101a;
+        --bg-3:      #16162a;
+        --border:    #1e1e35;
+        --accent:    #7c3aed;
+        --accent-glow: rgba(124, 58, 237, 0.18);
+        --cyan:      #22d3ee;
+        --text:      #e2e8f0;
+        --muted:     #6b7280;
+        --dim:       #374151;
+        --ff-head:   'Syne', sans-serif;
+        --ff-body:   'DM Sans', sans-serif;
+        --ff-mono:   'JetBrains Mono', monospace;
+      }
+
+      html { background: var(--bg); color: var(--text); font-family: var(--ff-body); }
+      body { min-height: 100svh; display: flex; flex-direction: column; font-weight: 300; line-height: 1.7; }
+
+      .container { width: 100%; max-width: 900px; margin: 0 auto; padding: 0 1.5rem; }
+      .prose-container { width: 100%; max-width: 680px; margin: 0 auto; padding: 0 1.5rem; }
+
+      /* Header */
+      header { padding: 2rem 0; border-bottom: 1px solid var(--border); }
+      .header-inner { display: flex; justify-content: space-between; align-items: center; }
+      .logo { font-family: var(--ff-head); font-weight: 800; font-size: 1.1rem; color: var(--text); text-decoration: none; letter-spacing: -0.02em; }
+      .logo span { color: var(--accent); }
+      nav { display: flex; gap: 1.75rem; }
+      nav a { font-family: var(--ff-mono); font-size: 0.72rem; color: var(--muted); text-decoration: none; letter-spacing: 0.08em; text-transform: uppercase; transition: color 0.2s; }
+      nav a:hover { color: var(--cyan); }
+
+      /* Article header */
+      .article-head {
+        padding: 5rem 0 4rem;
+        border-bottom: 1px solid var(--border);
+        margin-bottom: 4.5rem;
+      }
+
+      .back-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        font-family: var(--ff-mono);
+        font-size: 0.7rem;
+        color: var(--muted);
+        text-decoration: none;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        margin-bottom: 2rem;
+        transition: color 0.2s;
+      }
+      .back-link:hover { color: var(--cyan); }
+
+      .article-tags {
+        display: flex;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+        margin-bottom: 1.5rem;
+      }
+
+      .tag {
+        font-family: var(--ff-mono);
+        font-size: 0.65rem;
+        color: var(--muted);
+        background: var(--bg-3);
+        border: 1px solid var(--border);
+        padding: 0.2rem 0.6rem;
+        letter-spacing: 0.06em;
+        text-transform: lowercase;
+      }
+
+      h1 {
+        font-family: var(--ff-head);
+        font-size: clamp(1.8rem, 4.5vw, 3rem);
+        font-weight: 800;
+        letter-spacing: -0.03em;
+        line-height: 1.1;
+        color: var(--text);
+        margin-bottom: 1.25rem;
+      }
+
+      .article-tagline {
+        font-size: 1.1rem;
+        color: var(--muted);
+        line-height: 1.7;
+        margin-bottom: 2rem;
+        max-width: 560px;
+        font-style: italic;
+      }
+
+      .article-meta {
+        display: flex;
+        gap: 1.5rem;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+
+      .meta-date, .meta-time {
+        font-family: var(--ff-mono);
+        font-size: 0.7rem;
+        color: var(--dim);
+        letter-spacing: 0.06em;
+      }
+
+      /* Prose */
+      .prose {
+        margin-bottom: 6rem;
+      }
+
+      .prose :global(h2) {
+        font-family: var(--ff-head);
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: var(--text);
+        letter-spacing: -0.02em;
+        margin-top: 3rem;
+        margin-bottom: 1rem;
+      }
+
+      .prose :global(h3) {
+        font-family: var(--ff-head);
+        font-size: 1.15rem;
+        font-weight: 600;
+        color: var(--text);
+        letter-spacing: -0.01em;
+        margin-top: 2.25rem;
+        margin-bottom: 0.75rem;
+      }
+
+      .prose :global(p) {
+        font-size: 1.05rem;
+        color: var(--muted);
+        line-height: 1.85;
+        margin-bottom: 1.4rem;
+      }
+
+      .prose :global(strong) {
+        color: var(--text);
+        font-weight: 400;
+      }
+
+      .prose :global(em) {
+        color: var(--text);
+        font-style: italic;
+      }
+
+      .prose :global(a) {
+        color: var(--cyan);
+        text-decoration: underline;
+        text-decoration-color: rgba(34, 211, 238, 0.3);
+        transition: text-decoration-color 0.2s;
+      }
+
+      .prose :global(a:hover) {
+        text-decoration-color: var(--cyan);
+      }
+
+      .prose :global(code) {
+        font-family: var(--ff-mono);
+        font-size: 0.85em;
+        color: var(--cyan);
+        background: var(--bg-2);
+        border: 1px solid var(--border);
+        padding: 0.15em 0.4em;
+      }
+
+      .prose :global(pre) {
+        background: var(--bg-2);
+        border: 1px solid var(--border);
+        border-left: 3px solid var(--accent);
+        padding: 1.5rem;
+        overflow-x: auto;
+        margin-bottom: 1.75rem;
+        margin-top: 0.5rem;
+      }
+
+      .prose :global(pre code) {
+        background: transparent;
+        border: none;
+        padding: 0;
+        font-size: 0.875rem;
+        color: var(--text);
+      }
+
+      .prose :global(blockquote) {
+        border-left: 3px solid var(--accent);
+        padding: 1rem 1.5rem;
+        margin: 1.75rem 0;
+        background: var(--bg-2);
+      }
+
+      .prose :global(blockquote p) {
+        color: var(--text);
+        font-style: italic;
+        margin-bottom: 0;
+      }
+
+      .prose :global(ul), .prose :global(ol) {
+        padding-left: 1.5rem;
+        margin-bottom: 1.4rem;
+      }
+
+      .prose :global(li) {
+        color: var(--muted);
+        font-size: 1.05rem;
+        line-height: 1.85;
+        margin-bottom: 0.4rem;
+      }
+
+      .prose :global(hr) {
+        border: none;
+        border-top: 1px solid var(--border);
+        margin: 3rem 0;
+      }
+
+      /* Footer nav */
+      .article-footer {
+        border-top: 1px solid var(--border);
+        padding: 2.5rem 0 6rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 1rem;
+        margin-bottom: 0;
+      }
+
+      .article-footer a {
+        font-family: var(--ff-mono);
+        font-size: 0.75rem;
+        color: var(--muted);
+        text-decoration: none;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        transition: color 0.2s;
+      }
+
+      .article-footer a:hover { color: var(--cyan); }
+
+      /* Footer */
+      footer { margin-top: auto; border-top: 1px solid var(--border); padding: 2rem 0; }
+      .footer-inner { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; }
+      .footer-copy { font-family: var(--ff-mono); font-size: 0.7rem; color: var(--dim); letter-spacing: 0.04em; }
+      .footer-links { display: flex; gap: 1.5rem; }
+      .footer-links a { font-family: var(--ff-mono); font-size: 0.7rem; color: var(--muted); text-decoration: none; transition: color 0.2s; }
+      .footer-links a:hover { color: var(--cyan); }
+    </style>
+  </head>
+
+  <body>
+    <header>
+      <div class="container">
+        <div class="header-inner">
+          <a href="/" class="logo">9six3<span>.</span>dev</a>
+          <nav>
+            <a href="/essays">Essays</a>
+            <a href="/notes">Notes</a>
+            <a href="/stack">Stack</a>
+            <a href="/projects">Projects</a>
+            <a href="/about">About</a>
+          </nav>
+        </div>
+      </div>
+    </header>
+
+    <div class="article-head">
+      <div class="prose-container">
+        <a href="/essays" class="back-link">← All Essays</a>
+        <div class="article-tags">
+          {essay.data.tags.map((tag) => <span class="tag">{tag}</span>)}
+        </div>
+        <h1>{essay.data.title}</h1>
+        <p class="article-tagline">{essay.data.tagline}</p>
+        <div class="article-meta">
+          <span class="meta-date">{formatDate(essay.data.pubDate)}</span>
+          {essay.data.readingTime && <span class="meta-time">{essay.data.readingTime}</span>}
+        </div>
+      </div>
+    </div>
+
+    <main>
+      <div class="prose-container">
+        <article class="prose">
+          <Content />
+        </article>
+
+        <div class="article-footer">
+          <a href="/essays">← Back to Essays</a>
+          <a href="https://x.com/ericrgutierrez" target="_blank" rel="noopener">Discuss on X ↗</a>
+        </div>
+      </div>
+    </main>
+
+    <footer>
+      <div class="container">
+        <div class="footer-inner">
+          <p class="footer-copy">&copy; {new Date().getFullYear()} Eric R. Gutierrez &middot; 9six3.dev</p>
+          <div class="footer-links">
+            <a href="https://x.com/ericrgutierrez" target="_blank" rel="noopener">X / Twitter</a>
+            <a href="/rss.xml">RSS</a>
+          </div>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

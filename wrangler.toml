@@ -1,0 +1,11 @@
+name = "9six3-dev"
+main = "dist/_worker.js"
+compatibility_date = "2026-03-01"
+compatibility_flags = ["nodejs_compat"]
+
+assets = { directory = "dist", binding = "ASSETS" }
+
+routes = [
+  { pattern = "9six3.dev", custom_domain = true },
+  { pattern = "www.9six3.dev", custom_domain = true }
+]

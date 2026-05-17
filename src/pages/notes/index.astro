@@ -1,0 +1,231 @@
+---
+import { getCollection } from 'astro:content';
+
+const allNotes = await getCollection('notes', ({ data }) => !data.draft);
+const notes = allNotes.sort(
+  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
+);
+
+// Group notes by month/year
+const grouped = notes.reduce((acc, note) => {
+  const key = note.data.pubDate.toLocaleDateString('en-US', { year: 'numeric', month: 'long' });
+  if (!acc[key]) acc[key] = [];
+  acc[key].push(note);
+  return acc;
+}, {} as Record<string, typeof notes>);
+
+function formatDate(date: Date) {
+  return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+}
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Atomic observations, quick references, and patterns worth preserving." />
+    <title>Notes — 9six3.dev</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;1,300&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+
+    <style>
+      *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+      :root {
+        --bg:       #09090f;
+        --bg-2:     #10101a;
+        --bg-3:     #16162a;
+        --border:   #1e1e35;
+        --accent:   #7c3aed;
+        --cyan:     #22d3ee;
+        --text:     #e2e8f0;
+        --muted:    #6b7280;
+        --dim:      #374151;
+        --ff-head:  'Syne', sans-serif;
+        --ff-body:  'DM Sans', sans-serif;
+        --ff-mono:  'JetBrains Mono', monospace;
+      }
+
+      html { background: var(--bg); color: var(--text); font-family: var(--ff-body); }
+      body { min-height: 100svh; display: flex; flex-direction: column; font-weight: 300; line-height: 1.7; }
+
+      .container { width: 100%; max-width: 900px; margin: 0 auto; padding: 0 1.5rem; }
+
+      /* Header */
+      header { padding: 2rem 0; border-bottom: 1px solid var(--border); }
+      .header-inner { display: flex; justify-content: space-between; align-items: center; }
+      .logo { font-family: var(--ff-head); font-weight: 800; font-size: 1.1rem; color: var(--text); text-decoration: none; letter-spacing: -0.02em; }
+      .logo span { color: var(--accent); }
+      nav { display: flex; gap: 1.75rem; }
+      nav a { font-family: var(--ff-mono); font-size: 0.72rem; color: var(--muted); text-decoration: none; letter-spacing: 0.08em; text-transform: uppercase; transition: color 0.2s; }
+      nav a:hover { color: var(--cyan); }
+      nav a[aria-current] { color: var(--text); }
+
+      /* Page head */
+      .page-head { padding: 5rem 0 3.5rem; border-bottom: 1px solid var(--border); margin-bottom: 4rem; }
+      .page-label { font-family: var(--ff-mono); font-size: 0.7rem; color: var(--accent); letter-spacing: 0.15em; text-transform: uppercase; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.6rem; }
+      .page-label::before { content: ''; display: block; width: 24px; height: 1px; background: var(--accent); }
+      h1 { font-family: var(--ff-head); font-size: clamp(2rem, 5vw, 3.5rem); font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; margin-bottom: 1rem; }
+      .page-sub { font-size: 1rem; color: var(--muted); max-width: 480px; }
+
+      /* Notes layout: timeline */
+      .notes-body { padding-bottom: 6rem; }
+
+      .month-group { margin-bottom: 3.5rem; }
+
+      .month-label {
+        font-family: var(--ff-mono);
+        font-size: 0.65rem;
+        color: var(--muted);
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        border-top: 1px solid var(--border);
+        padding-top: 1rem;
+        margin-bottom: 1.5rem;
+      }
+
+      .notes-list { display: flex; flex-direction: column; gap: 0; }
+
+      .note-row {
+        display: grid;
+        grid-template-columns: 72px 1fr;
+        gap: 1.5rem;
+        padding: 1.25rem 0;
+        border-bottom: 1px solid var(--border);
+        text-decoration: none;
+        transition: background 0.15s;
+        align-items: start;
+      }
+
+      .note-row:hover .note-title { color: var(--cyan); }
+
+      .note-date {
+        font-family: var(--ff-mono);
+        font-size: 0.7rem;
+        color: var(--dim);
+        letter-spacing: 0.04em;
+        padding-top: 0.15rem;
+        white-space: nowrap;
+      }
+
+      .note-title {
+        font-size: 0.975rem;
+        color: var(--text);
+        line-height: 1.5;
+        transition: color 0.2s;
+      }
+
+      .note-tags {
+        display: flex;
+        gap: 0.4rem;
+        margin-top: 0.4rem;
+        flex-wrap: wrap;
+      }
+
+      .tag {
+        font-family: var(--ff-mono);
+        font-size: 0.6rem;
+        color: var(--muted);
+        background: var(--bg-3);
+        border: 1px solid var(--border);
+        padding: 0.15rem 0.5rem;
+        letter-spacing: 0.06em;
+        text-transform: lowercase;
+      }
+
+      /* Empty state */
+      .empty { padding: 4rem 0; text-align: center; border: 1px dashed var(--border); margin-bottom: 6rem; }
+      .empty p { font-family: var(--ff-mono); font-size: 0.8rem; color: var(--dim); letter-spacing: 0.06em; }
+
+      /* Footer */
+      footer { margin-top: auto; border-top: 1px solid var(--border); padding: 2rem 0; }
+      .footer-inner { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; }
+      .footer-copy { font-family: var(--ff-mono); font-size: 0.7rem; color: var(--dim); letter-spacing: 0.04em; }
+      .footer-links { display: flex; gap: 1.5rem; }
+      .footer-links a { font-family: var(--ff-mono); font-size: 0.7rem; color: var(--muted); text-decoration: none; transition: color 0.2s; }
+      .footer-links a:hover { color: var(--cyan); }
+
+      @media (max-width: 540px) {
+        .note-row { grid-template-columns: 1fr; gap: 0.25rem; }
+      }
+    </style>
+  </head>
+
+  <body>
+    <header>
+      <div class="container">
+        <div class="header-inner">
+          <a href="/" class="logo">9six3<span>.</span>dev</a>
+          <nav>
+            <a href="/essays">Essays</a>
+            <a href="/notes" aria-current>Notes</a>
+            <a href="/stack">Stack</a>
+            <a href="/projects">Projects</a>
+            <a href="/about">About</a>
+          </nav>
+        </div>
+      </div>
+    </header>
+
+    <div class="page-head">
+      <div class="container">
+        <p class="page-label">Atomic</p>
+        <h1>Notes</h1>
+        <p class="page-sub">Atomic observations, quick references, and patterns worth preserving.</p>
+      </div>
+    </div>
+
+    <main>
+      <div class="container">
+        <div class="notes-body">
+          {Object.keys(grouped).length === 0 ? (
+            <div class="empty">
+              <p>// no notes yet</p>
+            </div>
+          ) : (
+            Object.entries(grouped).map(([month, monthNotes]) => (
+              <div class="month-group">
+                <p class="month-label">{month}</p>
+                <div class="notes-list">
+                  {monthNotes.map((note) => (
+                    <a href={`/notes/${note.slug}`} class="note-row">
+                      <span class="note-date">{formatDate(note.data.pubDate)}</span>
+                      <div>
+                        <p class="note-title">{note.data.title}</p>
+                        {note.data.tags.length > 0 && (
+                          <div class="note-tags">
+                            {note.data.tags.slice(0, 4).map((tag) => (
+                              <span class="tag">{tag}</span>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    </a>
+                  ))}
+                </div>
+              </div>
+            ))
+          )}
+        </div>
+      </div>
+    </main>
+
+    <footer>
+      <div class="container">
+        <div class="footer-inner">
+          <p class="footer-copy">&copy; {new Date().getFullYear()} Eric R. Gutierrez &middot; 9six3.dev</p>
+          <div class="footer-links">
+            <a href="https://x.com/ericrgutierrez" target="_blank" rel="noopener">X / Twitter</a>
+            <a href="/rss.xml">RSS</a>
+          </div>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

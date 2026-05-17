@@ -1,0 +1,374 @@
+---
+import { getCollection } from 'astro:content';
+
+const allEssays = await getCollection('essays', ({ data }) => !data.draft);
+const essays = allEssays.sort(
+  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
+);
+
+const featured = essays.filter((e) => e.data.featured);
+const rest = essays.filter((e) => !e.data.featured);
+
+function formatDate(date: Date) {
+  return date.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+}
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Long-form essays on technology, code, and AI from a self-taught developer." />
+    <title>Essays — 9six3.dev</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;1,300&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+
+    <style>
+      *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+      :root {
+        --bg:        #09090f;
+        --bg-2:      #10101a;
+        --bg-3:      #16162a;
+        --border:    #1e1e35;
+        --accent:    #7c3aed;
+        --accent-glow: rgba(124, 58, 237, 0.20);
+        --cyan:      #22d3ee;
+        --text:      #e2e8f0;
+        --muted:     #6b7280;
+        --dim:       #374151;
+        --ff-head:   'Syne', sans-serif;
+        --ff-body:   'DM Sans', sans-serif;
+        --ff-mono:   'JetBrains Mono', monospace;
+      }
+
+      html { background: var(--bg); color: var(--text); font-family: var(--ff-body); }
+      body { min-height: 100svh; display: flex; flex-direction: column; font-weight: 300; line-height: 1.7; }
+
+      .container { width: 100%; max-width: 900px; margin: 0 auto; padding: 0 1.5rem; }
+
+      /* Header */
+      header { padding: 2rem 0; border-bottom: 1px solid var(--border); }
+      .header-inner { display: flex; justify-content: space-between; align-items: center; }
+      .logo { font-family: var(--ff-head); font-weight: 800; font-size: 1.1rem; color: var(--text); text-decoration: none; letter-spacing: -0.02em; }
+      .logo span { color: var(--accent); }
+      nav { display: flex; gap: 1.75rem; }
+      nav a { font-family: var(--ff-mono); font-size: 0.72rem; color: var(--muted); text-decoration: none; letter-spacing: 0.08em; text-transform: uppercase; transition: color 0.2s; }
+      nav a:hover, nav a[aria-current] { color: var(--cyan); }
+      nav a[aria-current] { color: var(--text); }
+
+      /* Page header */
+      .page-head {
+        padding: 5rem 0 3.5rem;
+        border-bottom: 1px solid var(--border);
+        margin-bottom: 4rem;
+      }
+
+      .page-label {
+        font-family: var(--ff-mono);
+        font-size: 0.7rem;
+        color: var(--accent);
+        letter-spacing: 0.15em;
+        text-transform: uppercase;
+        margin-bottom: 1rem;
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+      }
+      .page-label::before { content: ''; display: block; width: 24px; height: 1px; background: var(--accent); }
+
+      h1 {
+        font-family: var(--ff-head);
+        font-size: clamp(2rem, 5vw, 3.5rem);
+        font-weight: 800;
+        letter-spacing: -0.03em;
+        line-height: 1.1;
+        margin-bottom: 1rem;
+      }
+
+      .page-sub { font-size: 1rem; color: var(--muted); max-width: 480px; }
+
+      /* Featured essay */
+      .featured-essay {
+        display: block;
+        text-decoration: none;
+        background: var(--bg-2);
+        border: 1px solid var(--border);
+        padding: 2.5rem;
+        margin-bottom: 4rem;
+        position: relative;
+        overflow: hidden;
+        transition: border-color 0.2s, background 0.2s;
+      }
+
+      .featured-essay::before {
+        content: '';
+        position: absolute;
+        top: 0; left: 0;
+        width: 3px; height: 100%;
+        background: var(--accent);
+      }
+
+      .featured-essay:hover { background: var(--bg-3); border-color: var(--accent); }
+
+      .featured-badge {
+        font-family: var(--ff-mono);
+        font-size: 0.65rem;
+        color: var(--accent);
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        margin-bottom: 1.25rem;
+      }
+
+      .featured-title {
+        font-family: var(--ff-head);
+        font-size: clamp(1.4rem, 3vw, 2rem);
+        font-weight: 700;
+        color: var(--text);
+        letter-spacing: -0.02em;
+        line-height: 1.2;
+        margin-bottom: 0.75rem;
+      }
+
+      .featured-tagline {
+        font-size: 0.95rem;
+        color: var(--muted);
+        line-height: 1.7;
+        margin-bottom: 1.5rem;
+        max-width: 560px;
+      }
+
+      .essay-meta {
+        display: flex;
+        align-items: center;
+        gap: 1.25rem;
+        flex-wrap: wrap;
+      }
+
+      .essay-date {
+        font-family: var(--ff-mono);
+        font-size: 0.7rem;
+        color: var(--dim);
+        letter-spacing: 0.06em;
+      }
+
+      .tag {
+        font-family: var(--ff-mono);
+        font-size: 0.65rem;
+        color: var(--muted);
+        background: var(--bg-3);
+        border: 1px solid var(--border);
+        padding: 0.2rem 0.6rem;
+        letter-spacing: 0.06em;
+        text-transform: lowercase;
+      }
+
+      .reading-time {
+        font-family: var(--ff-mono);
+        font-size: 0.7rem;
+        color: var(--dim);
+      }
+
+      /* Section label */
+      .section-label {
+        font-family: var(--ff-mono);
+        font-size: 0.65rem;
+        color: var(--muted);
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        border-top: 1px solid var(--border);
+        padding-top: 1rem;
+        margin-bottom: 2rem;
+      }
+
+      /* Essay list */
+      .essay-list { display: flex; flex-direction: column; gap: 0; margin-bottom: 6rem; }
+
+      .essay-row {
+        display: grid;
+        grid-template-columns: 140px 1fr auto;
+        gap: 2rem;
+        align-items: start;
+        padding: 1.75rem 0;
+        border-bottom: 1px solid var(--border);
+        text-decoration: none;
+        transition: background 0.15s;
+      }
+
+      .essay-row:first-child { border-top: 1px solid var(--border); }
+
+      .essay-row:hover .essay-row-title { color: var(--cyan); }
+      .essay-row:hover .essay-row-arrow { color: var(--cyan); transform: translateX(4px); }
+
+      .essay-row-date {
+        font-family: var(--ff-mono);
+        font-size: 0.7rem;
+        color: var(--dim);
+        padding-top: 0.2rem;
+        letter-spacing: 0.04em;
+      }
+
+      .essay-row-body {}
+
+      .essay-row-title {
+        font-family: var(--ff-head);
+        font-weight: 700;
+        font-size: 1rem;
+        color: var(--text);
+        letter-spacing: -0.01em;
+        margin-bottom: 0.4rem;
+        transition: color 0.2s;
+      }
+
+      .essay-row-tagline {
+        font-size: 0.875rem;
+        color: var(--muted);
+        line-height: 1.6;
+      }
+
+      .essay-row-tags {
+        display: flex;
+        gap: 0.4rem;
+        margin-top: 0.6rem;
+        flex-wrap: wrap;
+      }
+
+      .essay-row-arrow {
+        color: var(--dim);
+        font-size: 1rem;
+        padding-top: 0.15rem;
+        transition: color 0.2s, transform 0.2s;
+        flex-shrink: 0;
+      }
+
+      /* Empty state */
+      .empty {
+        padding: 4rem 0;
+        text-align: center;
+        border: 1px dashed var(--border);
+        margin-bottom: 6rem;
+      }
+
+      .empty p {
+        font-family: var(--ff-mono);
+        font-size: 0.8rem;
+        color: var(--dim);
+        letter-spacing: 0.06em;
+      }
+
+      /* Footer */
+      footer { margin-top: auto; border-top: 1px solid var(--border); padding: 2rem 0; }
+      .footer-inner { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; }
+      .footer-copy { font-family: var(--ff-mono); font-size: 0.7rem; color: var(--dim); letter-spacing: 0.04em; }
+      .footer-links { display: flex; gap: 1.5rem; }
+      .footer-links a { font-family: var(--ff-mono); font-size: 0.7rem; color: var(--muted); text-decoration: none; transition: color 0.2s; }
+      .footer-links a:hover { color: var(--cyan); }
+
+      @media (max-width: 640px) {
+        .essay-row { grid-template-columns: 1fr; gap: 0.5rem; }
+        .essay-row-date { padding-top: 0; }
+        .essay-row-arrow { display: none; }
+      }
+    </style>
+  </head>
+
+  <body>
+    <header>
+      <div class="container">
+        <div class="header-inner">
+          <a href="/" class="logo">9six3<span>.</span>dev</a>
+          <nav>
+            <a href="/essays" aria-current>Essays</a>
+            <a href="/notes">Notes</a>
+            <a href="/stack">Stack</a>
+            <a href="/projects">Projects</a>
+            <a href="/about">About</a>
+          </nav>
+        </div>
+      </div>
+    </header>
+
+    <div class="page-head">
+      <div class="container">
+        <p class="page-label">Writing</p>
+        <h1>Essays</h1>
+        <p class="page-sub">Long-form explorations of software, AI, and the craft of building without a roadmap.</p>
+      </div>
+    </div>
+
+    <main>
+      <div class="container">
+
+        {/* Featured essay */}
+        {featured.length > 0 && (
+          <>
+            <p class="section-label">Featured</p>
+            {featured.slice(0, 1).map((essay) => (
+              <a href={`/essays/${essay.slug}`} class="featured-essay">
+                <p class="featured-badge">⬡ Featured Essay</p>
+                <h2 class="featured-title">{essay.data.title}</h2>
+                <p class="featured-tagline">{essay.data.tagline}</p>
+                <div class="essay-meta">
+                  <span class="essay-date">{formatDate(essay.data.pubDate)}</span>
+                  {essay.data.readingTime && (
+                    <span class="reading-time">{essay.data.readingTime}</span>
+                  )}
+                  {essay.data.tags.slice(0, 3).map((tag) => (
+                    <span class="tag">{tag}</span>
+                  ))}
+                </div>
+              </a>
+            ))}
+          </>
+        )}
+
+        {/* All essays list */}
+        {rest.length > 0 ? (
+          <>
+            <p class="section-label">{featured.length > 0 ? 'All Essays' : 'All'}</p>
+            <div class="essay-list">
+              {rest.map((essay) => (
+                <a href={`/essays/${essay.slug}`} class="essay-row">
+                  <span class="essay-row-date">{formatDate(essay.data.pubDate)}</span>
+                  <div class="essay-row-body">
+                    <p class="essay-row-title">{essay.data.title}</p>
+                    <p class="essay-row-tagline">{essay.data.tagline}</p>
+                    <div class="essay-row-tags">
+                      {essay.data.tags.slice(0, 3).map((tag) => (
+                        <span class="tag">{tag}</span>
+                      ))}
+                    </div>
+                  </div>
+                  <span class="essay-row-arrow">→</span>
+                </a>
+              ))}
+            </div>
+          </>
+        ) : essays.length === 0 ? (
+          <div class="empty">
+            <p>// no essays published yet</p>
+          </div>
+        ) : null}
+
+      </div>
+    </main>
+
+    <footer>
+      <div class="container">
+        <div class="footer-inner">
+          <p class="footer-copy">&copy; {new Date().getFullYear()} Eric R. Gutierrez &middot; 9six3.dev</p>
+          <div class="footer-links">
+            <a href="https://x.com/ericrgutierrez" target="_blank" rel="noopener">X / Twitter</a>
+            <a href="/rss.xml">RSS</a>
+          </div>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

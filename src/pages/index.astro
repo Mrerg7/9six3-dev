@@ -1,17 +1,585 @@
 ---
+// 9six3.dev — index.astro
+// Esoteric tech / self-taught developer landing page
+const site = {
+  name: "9six3.dev",
+  tagline: "Technology. Code. Artificial Intelligence.",
+  sub: "A self-taught developer's grimoire — written from the outside in.",
+  author: "Eric R. Gutierrez",
+  handle: "@ericrgutierrez",
+  xUrl: "https://x.com/ericrgutierrez",
+};
 
+const pillars = [
+  {
+    glyph: "⬡",
+    title: "Essays",
+    desc: "Long-form explorations of software, AI, and the craft of building without a roadmap.",
+    href: "/essays",
+  },
+  {
+    glyph: "◈",
+    title: "Notes",
+    desc: "Atomic observations, quick references, and patterns worth preserving.",
+    href: "/notes",
+  },
+  {
+    glyph: "⬤",
+    title: "Stack",
+    desc: "Every tool, dotfile, and workflow that powers how I build — fully documented.",
+    href: "/stack",
+  },
+  {
+    glyph: "◯",
+    title: "Projects",
+    desc: "What I've made, how it was built, and what I learned along the way.",
+    href: "/projects",
+  },
+];
 ---
 
+<!doctype html>
 <html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
-	</head>
-	<body>
-		<h1>Astro</h1>
-	</body>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content={site.sub} />
+    <title>{site.name} — {site.tagline}</title>
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;1,300&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+
+    <style>
+      /* ─── Reset ─────────────────────────────────── */
+      *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+      /* ─── Tokens ─────────────────────────────────── */
+      :root {
+        --bg:        #09090f;
+        --bg-2:      #10101a;
+        --bg-3:      #16162a;
+        --border:    #1e1e35;
+        --accent:    #7c3aed;
+        --accent-glow: rgba(124, 58, 237, 0.25);
+        --cyan:      #22d3ee;
+        --text:      #e2e8f0;
+        --muted:     #6b7280;
+        --dim:       #374151;
+        --ff-head:   'Syne', sans-serif;
+        --ff-body:   'DM Sans', sans-serif;
+        --ff-mono:   'JetBrains Mono', monospace;
+      }
+
+      /* ─── Base ───────────────────────────────────── */
+      html { background: var(--bg); color: var(--text); font-family: var(--ff-body); }
+
+      body {
+        min-height: 100svh;
+        display: flex;
+        flex-direction: column;
+        line-height: 1.7;
+        font-size: 1rem;
+        font-weight: 300;
+        /* Grain texture overlay */
+        background-image: url("image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+        background-size: 200px;
+      }
+
+      /* ─── Layout ─────────────────────────────────── */
+      .container {
+        width: 100%;
+        max-width: 900px;
+        margin: 0 auto;
+        padding: 0 1.5rem;
+      }
+
+      /* ─── Header ─────────────────────────────────── */
+      header {
+        padding: 2rem 0;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .header-inner {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .logo {
+        font-family: var(--ff-head);
+        font-weight: 800;
+        font-size: 1.1rem;
+        color: var(--text);
+        text-decoration: none;
+        letter-spacing: -0.02em;
+      }
+
+      .logo span {
+        color: var(--accent);
+      }
+
+      nav {
+        display: flex;
+        gap: 1.75rem;
+        align-items: center;
+      }
+
+      nav a {
+        font-family: var(--ff-mono);
+        font-size: 0.72rem;
+        color: var(--muted);
+        text-decoration: none;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        transition: color 0.2s;
+      }
+
+      nav a:hover { color: var(--cyan); }
+
+      /* ─── Hero ───────────────────────────────────── */
+      .hero {
+        padding: 8rem 0 6rem;
+        position: relative;
+        overflow: hidden;
+      }
+
+      /* Ambient glow behind hero */
+      .hero::before {
+        content: '';
+        position: absolute;
+        top: -120px;
+        left: -200px;
+        width: 600px;
+        height: 600px;
+        background: radial-gradient(ellipse, var(--accent-glow) 0%, transparent 65%);
+        pointer-events: none;
+        z-index: 0;
+      }
+
+      .hero-content { position: relative; z-index: 1; }
+
+      .hero-label {
+        font-family: var(--ff-mono);
+        font-size: 0.7rem;
+        color: var(--accent);
+        letter-spacing: 0.15em;
+        text-transform: uppercase;
+        margin-bottom: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+      }
+
+      .hero-label::before {
+        content: '';
+        display: block;
+        width: 24px;
+        height: 1px;
+        background: var(--accent);
+      }
+
+      h1 {
+        font-family: var(--ff-head);
+        font-size: clamp(2.8rem, 7vw, 5.5rem);
+        font-weight: 800;
+        line-height: 1.05;
+        letter-spacing: -0.03em;
+        color: var(--text);
+        margin-bottom: 1.5rem;
+      }
+
+      h1 em {
+        font-style: italic;
+        color: var(--accent);
+        font-weight: 400;
+      }
+
+      .hero-sub {
+        font-size: 1.1rem;
+        color: var(--muted);
+        max-width: 520px;
+        line-height: 1.75;
+        margin-bottom: 2.5rem;
+      }
+
+      .hero-cta {
+        display: flex;
+        gap: 1rem;
+        flex-wrap: wrap;
+        align-items: center;
+      }
+
+      .btn-primary {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        background: var(--accent);
+        color: #fff;
+        font-family: var(--ff-mono);
+        font-size: 0.78rem;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        padding: 0.75rem 1.5rem;
+        text-decoration: none;
+        transition: opacity 0.2s, box-shadow 0.2s;
+        clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%);
+      }
+
+      .btn-primary:hover {
+        opacity: 0.85;
+        box-shadow: 0 0 24px var(--accent-glow);
+      }
+
+      .btn-ghost {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        color: var(--muted);
+        font-family: var(--ff-mono);
+        font-size: 0.78rem;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        text-decoration: none;
+        padding: 0.75rem 0;
+        border-bottom: 1px solid var(--border);
+        transition: color 0.2s, border-color 0.2s;
+      }
+
+      .btn-ghost:hover { color: var(--cyan); border-color: var(--cyan); }
+
+      /* ─── Divider ────────────────────────────────── */
+      .divider {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        margin: 0 0 4rem;
+        color: var(--dim);
+        font-family: var(--ff-mono);
+        font-size: 0.65rem;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+
+      .divider::before, .divider::after {
+        content: '';
+        flex: 1;
+        height: 1px;
+        background: var(--border);
+      }
+
+      /* ─── Pillars Grid ───────────────────────────── */
+      .pillars {
+        padding-bottom: 6rem;
+      }
+
+      .pillars-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+        gap: 1px;
+        background: var(--border);
+        border: 1px solid var(--border);
+      }
+
+      .pillar-card {
+        background: var(--bg-2);
+        padding: 2rem 2rem 2.25rem;
+        text-decoration: none;
+        display: block;
+        transition: background 0.2s;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .pillar-card::after {
+        content: '';
+        position: absolute;
+        bottom: 0; left: 0;
+        width: 0; height: 2px;
+        background: var(--accent);
+        transition: width 0.3s ease;
+      }
+
+      .pillar-card:hover { background: var(--bg-3); }
+      .pillar-card:hover::after { width: 100%; }
+
+      .pillar-glyph {
+        font-size: 1.4rem;
+        color: var(--accent);
+        margin-bottom: 1rem;
+        display: block;
+        opacity: 0.8;
+      }
+
+      .pillar-title {
+        font-family: var(--ff-head);
+        font-weight: 700;
+        font-size: 1.1rem;
+        color: var(--text);
+        letter-spacing: -0.01em;
+        margin-bottom: 0.6rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .pillar-arrow {
+        color: var(--dim);
+        font-size: 0.9rem;
+        transition: color 0.2s, transform 0.2s;
+      }
+
+      .pillar-card:hover .pillar-arrow {
+        color: var(--cyan);
+        transform: translateX(4px);
+      }
+
+      .pillar-desc {
+        font-size: 0.9rem;
+        color: var(--muted);
+        line-height: 1.7;
+      }
+
+      /* ─── Signal Strip ───────────────────────────── */
+      .signal-strip {
+        border-top: 1px solid var(--border);
+        border-bottom: 1px solid var(--border);
+        padding: 1.25rem 0;
+        margin-bottom: 6rem;
+        display: flex;
+        align-items: center;
+        gap: 2rem;
+        overflow: hidden;
+      }
+
+      .signal-label {
+        font-family: var(--ff-mono);
+        font-size: 0.65rem;
+        color: var(--accent);
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        white-space: nowrap;
+        flex-shrink: 0;
+      }
+
+      .signal-items {
+        display: flex;
+        gap: 2.5rem;
+        flex-wrap: wrap;
+      }
+
+      .signal-item {
+        font-family: var(--ff-mono);
+        font-size: 0.75rem;
+        color: var(--muted);
+        white-space: nowrap;
+      }
+
+      .signal-item span {
+        color: var(--dim);
+        margin-right: 0.4rem;
+      }
+
+      /* ─── Manifesto ──────────────────────────────── */
+      .manifesto {
+        padding-bottom: 7rem;
+        display: grid;
+        grid-template-columns: 1fr 2fr;
+        gap: 3rem;
+        align-items: start;
+      }
+
+      @media (max-width: 640px) {
+        .manifesto { grid-template-columns: 1fr; }
+      }
+
+      .manifesto-label {
+        font-family: var(--ff-mono);
+        font-size: 0.65rem;
+        color: var(--muted);
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        padding-top: 0.35rem;
+        border-top: 1px solid var(--border);
+      }
+
+      .manifesto-body p {
+        font-size: 1rem;
+        color: var(--muted);
+        line-height: 1.85;
+        margin-bottom: 1.1rem;
+      }
+
+      .manifesto-body p:last-child { margin-bottom: 0; }
+
+      .manifesto-body strong {
+        color: var(--text);
+        font-weight: 400;
+      }
+
+      /* ─── Footer ─────────────────────────────────── */
+      footer {
+        margin-top: auto;
+        border-top: 1px solid var(--border);
+        padding: 2rem 0;
+      }
+
+      .footer-inner {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 1rem;
+      }
+
+      .footer-copy {
+        font-family: var(--ff-mono);
+        font-size: 0.7rem;
+        color: var(--dim);
+        letter-spacing: 0.04em;
+      }
+
+      .footer-links {
+        display: flex;
+        gap: 1.5rem;
+      }
+
+      .footer-links a {
+        font-family: var(--ff-mono);
+        font-size: 0.7rem;
+        color: var(--muted);
+        text-decoration: none;
+        transition: color 0.2s;
+      }
+
+      .footer-links a:hover { color: var(--cyan); }
+
+      /* ─── Responsive ─────────────────────────────── */
+      @media (max-width: 540px) {
+        h1 { font-size: 2.5rem; }
+        nav { gap: 1rem; }
+        .pillars-grid { grid-template-columns: 1fr; }
+      }
+    </style>
+  </head>
+
+  <body>
+
+    <!-- ── Header ── -->
+    <header>
+      <div class="container">
+        <div class="header-inner">
+          <a href="/" class="logo">9six3<span>.</span>dev</a>
+          <nav>
+            <a href="/essays">Essays</a>
+            <a href="/notes">Notes</a>
+            <a href="/stack">Stack</a>
+            <a href="/projects">Projects</a>
+            <a href="/about">About</a>
+          </nav>
+        </div>
+      </div>
+    </header>
+
+    <!-- ── Hero ── -->
+    <section class="hero">
+      <div class="container">
+        <div class="hero-content">
+          <p class="hero-label">Self-taught · Phoenix, AZ</p>
+          <h1>
+            Technology.<br />
+            Code.<br />
+            <em>Intelligence.</em>
+          </h1>
+          <p class="hero-sub">{site.sub}</p>
+          <div class="hero-cta">
+            <a href="/essays" class="btn-primary">Read the Essays →</a>
+            <a href={site.xUrl} class="btn-ghost" target="_blank" rel="noopener">
+              {site.handle} ↗
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Signal Strip ── -->
+    <div class="signal-strip">
+      <div class="container" style="display:flex; align-items:center; gap:2rem; width:100%;">
+        <span class="signal-label">Currently</span>
+        <div class="signal-items">
+          <span class="signal-item"><span>▸</span>Astro + Cloudflare Workers</span>
+          <span class="signal-item"><span>▸</span>AI Agents & LLM Tooling</span>
+          <span class="signal-item"><span>▸</span>MISM @ UAGC</span>
+          <span class="signal-item"><span>▸</span>Building in public</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Pillars ── -->
+    <section class="pillars">
+      <div class="container">
+        <div class="divider">Explore</div>
+        <div class="pillars-grid">
+          {pillars.map((p) => (
+            <a href={p.href} class="pillar-card">
+              <span class="pillar-glyph">{p.glyph}</span>
+              <div class="pillar-title">
+                {p.title}
+                <span class="pillar-arrow">→</span>
+              </div>
+              <p class="pillar-desc">{p.desc}</p>
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Manifesto ── -->
+    <section class="manifesto">
+      <div class="container" style="display:contents;">
+        <!-- left col label -->
+        <div style="padding-left:1.5rem; padding-right:1.5rem;">
+          <p class="manifesto-label">On this site</p>
+        </div>
+        <!-- right col body -->
+        <div class="manifesto-body" style="padding-left:1.5rem; padding-right:1.5rem;">
+          <p>
+            <strong>No bootcamp. No CS degree.</strong> Just a relentless pattern of building
+            things until they work — then writing down why they didn't the first time. That tension
+            between intuition and rigor is what this site is about.
+          </p>
+          <p>
+            Technology is not neutral. Every framework, every model, every protocol reflects choices
+            made by people with particular beliefs about how the world should run. The writing here
+            takes that seriously — treating code as a <strong>craft, a language, and occasionally a
+            kind of practice.</strong>
+          </p>
+          <p>
+            9six3 is a place to think out loud about AI, infrastructure, automation, and what it
+            means to build meaningfully in a world where software is eating everything faster than
+            most people can read the documentation.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Footer ── -->
+    <footer>
+      <div class="container">
+        <div class="footer-inner">
+          <p class="footer-copy">© {new Date().getFullYear()} {site.author} · {site.name}</p>
+          <div class="footer-links">
+            <a href={site.xUrl} target="_blank" rel="noopener">X / Twitter</a>
+            <a href="/rss.xml">RSS</a>
+            <a href="/about">About</a>
+          </div>
+        </div>
+      </div>
+    </footer>
+
+  </body>
 </html>

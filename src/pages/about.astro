@@ -1,0 +1,413 @@
+---
+const xUrl = 'https://x.com/ERG963';
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Eric R. Gutierrez — self-taught developer, MISM graduate student, and builder of things from Phoenix, AZ." />
+    <title>About — 9six3.dev</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;1,300&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+    <style>
+      *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+      :root {
+        --bg:#09090f; --bg-2:#10101a; --bg-3:#16162a; --border:#1e1e35;
+        --accent:#7c3aed; --accent-glow:rgba(124,58,237,0.18); --cyan:#22d3ee;
+        --text:#e2e8f0; --muted:#6b7280; --dim:#374151;
+        --ff-head:'Syne',sans-serif; --ff-body:'DM Sans',sans-serif; --ff-mono:'JetBrains Mono',monospace;
+      }
+      html { background:var(--bg); color:var(--text); font-family:var(--ff-body); }
+      body { min-height:100svh; display:flex; flex-direction:column; font-weight:300; line-height:1.7; }
+      .container { width:100%; max-width:900px; margin:0 auto; padding:0 1.5rem; }
+
+      /* Header */
+      header { padding:2rem 0; border-bottom:1px solid var(--border); }
+      .header-inner { display:flex; justify-content:space-between; align-items:center; }
+      .logo { font-family:var(--ff-head); font-weight:800; font-size:1.1rem; color:var(--text); text-decoration:none; letter-spacing:-0.02em; }
+      .logo span { color:var(--accent); }
+      nav { display:flex; gap:1.75rem; }
+      nav a { font-family:var(--ff-mono); font-size:0.72rem; color:var(--muted); text-decoration:none; letter-spacing:0.08em; text-transform:uppercase; transition:color 0.2s; }
+      nav a:hover { color:var(--cyan); }
+      nav a[aria-current] { color:var(--text); }
+
+      /* Page head */
+      .page-head {
+        padding:5rem 0 4rem;
+        border-bottom:1px solid var(--border);
+        margin-bottom:5rem;
+        position:relative;
+        overflow:hidden;
+      }
+      .page-head::before {
+        content:'';
+        position:absolute;
+        top:-100px; right:-100px;
+        width:500px; height:500px;
+        background:radial-gradient(ellipse, var(--accent-glow) 0%, transparent 65%);
+        pointer-events:none;
+      }
+      .page-label { font-family:var(--ff-mono); font-size:0.7rem; color:var(--accent); letter-spacing:0.15em; text-transform:uppercase; margin-bottom:1rem; display:flex; align-items:center; gap:0.6rem; position:relative; }
+      .page-label::before { content:''; display:block; width:24px; height:1px; background:var(--accent); }
+      h1 { font-family:var(--ff-head); font-size:clamp(2.5rem,6vw,4.5rem); font-weight:800; letter-spacing:-0.03em; line-height:1.05; margin-bottom:0.5rem; position:relative; }
+      .name-sub { font-family:var(--ff-head); font-size:clamp(1rem,2vw,1.3rem); font-weight:400; color:var(--muted); font-style:italic; margin-bottom:2rem; }
+
+      .about-meta {
+        display:flex;
+        gap:2rem;
+        flex-wrap:wrap;
+      }
+
+      .meta-item {
+        display:flex;
+        flex-direction:column;
+        gap:0.2rem;
+      }
+
+      .meta-key {
+        font-family:var(--ff-mono);
+        font-size:0.6rem;
+        color:var(--dim);
+        letter-spacing:0.12em;
+        text-transform:uppercase;
+      }
+
+      .meta-val {
+        font-family:var(--ff-mono);
+        font-size:0.8rem;
+        color:var(--muted);
+      }
+
+      /* Body layout */
+      .about-body {
+        display:grid;
+        grid-template-columns:1fr 2fr;
+        gap:5rem;
+        padding-bottom:6rem;
+        align-items:start;
+      }
+
+      @media (max-width:680px) {
+        .about-body { grid-template-columns:1fr; gap:3rem; }
+      }
+
+      /* Sidebar */
+      .sidebar { position:sticky; top:2rem; }
+
+      .sidebar-section { margin-bottom:2.5rem; }
+
+      .sidebar-label {
+        font-family:var(--ff-mono);
+        font-size:0.6rem;
+        color:var(--dim);
+        letter-spacing:0.12em;
+        text-transform:uppercase;
+        border-top:1px solid var(--border);
+        padding-top:0.75rem;
+        margin-bottom:0.75rem;
+      }
+
+      .sidebar-list {
+        list-style:none;
+        display:flex;
+        flex-direction:column;
+        gap:0.35rem;
+      }
+
+      .sidebar-list li {
+        font-family:var(--ff-mono);
+        font-size:0.75rem;
+        color:var(--muted);
+        display:flex;
+        align-items:center;
+        gap:0.5rem;
+      }
+
+      .sidebar-list li::before {
+        content:'▸';
+        color:var(--accent);
+        font-size:0.6rem;
+        flex-shrink:0;
+      }
+
+      .sidebar-link {
+        font-family:var(--ff-mono);
+        font-size:0.75rem;
+        color:var(--muted);
+        text-decoration:none;
+        display:flex;
+        align-items:center;
+        gap:0.4rem;
+        transition:color 0.2s;
+        margin-bottom:0.4rem;
+      }
+      .sidebar-link:hover { color:var(--cyan); }
+
+      /* Main prose */
+      .about-prose {}
+
+      .about-prose h2 {
+        font-family:var(--ff-head);
+        font-size:1.4rem;
+        font-weight:700;
+        color:var(--text);
+        letter-spacing:-0.02em;
+        margin-top:3rem;
+        margin-bottom:1rem;
+        padding-top:1rem;
+        border-top:1px solid var(--border);
+      }
+
+      .about-prose h2:first-child { margin-top:0; }
+
+      .about-prose p {
+        font-size:1rem;
+        color:var(--muted);
+        line-height:1.85;
+        margin-bottom:1.25rem;
+      }
+
+      .about-prose strong {
+        color:var(--text);
+        font-weight:400;
+      }
+
+      .about-prose em {
+        color:var(--text);
+        font-style:italic;
+      }
+
+      .about-prose a {
+        color:var(--cyan);
+        text-decoration:underline;
+        text-decoration-color:rgba(34,211,238,0.3);
+        transition:text-decoration-color 0.2s;
+      }
+      .about-prose a:hover { text-decoration-color:var(--cyan); }
+
+      /* CTA block */
+      .cta-block {
+        margin-top:3rem;
+        padding:2rem;
+        background:var(--bg-2);
+        border:1px solid var(--border);
+        border-left:3px solid var(--accent);
+      }
+
+      .cta-block p {
+        font-size:0.95rem;
+        color:var(--muted);
+        margin-bottom:1.25rem;
+        line-height:1.7;
+      }
+
+      .cta-links { display:flex; gap:1rem; flex-wrap:wrap; }
+
+      .btn-primary {
+        display:inline-flex;
+        align-items:center;
+        gap:0.5rem;
+        background:var(--accent);
+        color:#fff;
+        font-family:var(--ff-mono);
+        font-size:0.75rem;
+        letter-spacing:0.06em;
+        text-transform:uppercase;
+        padding:0.65rem 1.25rem;
+        text-decoration:none;
+        transition:opacity 0.2s;
+        clip-path:polygon(6px 0%,100% 0%,calc(100% - 6px) 100%,0% 100%);
+      }
+      .btn-primary:hover { opacity:0.85; }
+
+      .btn-ghost {
+        display:inline-flex;
+        align-items:center;
+        gap:0.5rem;
+        color:var(--muted);
+        font-family:var(--ff-mono);
+        font-size:0.75rem;
+        letter-spacing:0.06em;
+        text-transform:uppercase;
+        text-decoration:none;
+        padding:0.65rem 0;
+        border-bottom:1px solid var(--border);
+        transition:color 0.2s, border-color 0.2s;
+      }
+      .btn-ghost:hover { color:var(--cyan); border-color:var(--cyan); }
+
+      /* Footer */
+      footer { margin-top:auto; border-top:1px solid var(--border); padding:2rem 0; }
+      .footer-inner { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem; }
+      .footer-copy { font-family:var(--ff-mono); font-size:0.7rem; color:var(--dim); letter-spacing:0.04em; }
+      .footer-links { display:flex; gap:1.5rem; }
+      .footer-links a { font-family:var(--ff-mono); font-size:0.7rem; color:var(--muted); text-decoration:none; transition:color 0.2s; }
+      .footer-links a:hover { color:var(--cyan); }
+
+      @media (max-width:540px) { nav { gap:1rem; } }
+    </style>
+  </head>
+
+  <body>
+    <header>
+      <div class="container">
+        <div class="header-inner">
+          <a href="/" class="logo">9six3<span>.</span>dev</a>
+          <nav>
+            <a href="/essays">Essays</a>
+            <a href="/notes">Notes</a>
+            <a href="/stack">Stack</a>
+            <a href="/projects">Projects</a>
+            <a href="/about" aria-current>About</a>
+          </nav>
+        </div>
+      </div>
+    </header>
+
+    <div class="page-head">
+      <div class="container">
+        <p class="page-label">The person</p>
+        <h1>Eric R. Gutierrez</h1>
+        <p class="name-sub">Self-taught developer. Phoenix, AZ.</p>
+        <div class="about-meta">
+          <div class="meta-item">
+            <span class="meta-key">Location</span>
+            <span class="meta-val">Phoenix, Arizona</span>
+          </div>
+          <div class="meta-item">
+            <span class="meta-key">Currently</span>
+            <span class="meta-val">MISM @ UAGC</span>
+          </div>
+          <div class="meta-item">
+            <span class="meta-key">Role</span>
+            <span class="meta-val">Project Manager</span>
+          </div>
+          <div class="meta-item">
+            <span class="meta-key">On X</span>
+            <span class="meta-val"><a href={xUrl} target="_blank" rel="noopener" style="color:var(--cyan); text-decoration:none;">@ERG963</a></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <main>
+      <div class="container">
+        <div class="about-body">
+
+          <!-- Sidebar -->
+          <aside class="sidebar">
+            <div class="sidebar-section">
+              <p class="sidebar-label">Interests</p>
+              <ul class="sidebar-list">
+                <li>AI agents & LLM tooling</li>
+                <li>Edge computing</li>
+                <li>Automation workflows</li>
+                <li>Cloud infrastructure</li>
+                <li>Photography & video</li>
+                <li>Building in public</li>
+              </ul>
+            </div>
+            <div class="sidebar-section">
+              <p class="sidebar-label">Currently learning</p>
+              <ul class="sidebar-list">
+                <li>Cloudflare Workers AI</li>
+                <li>Advanced rclone patterns</li>
+                <li>Browser automation</li>
+                <li>MISM coursework</li>
+              </ul>
+            </div>
+            <div class="sidebar-section">
+              <p class="sidebar-label">Find me</p>
+              <a href={xUrl} class="sidebar-link" target="_blank" rel="noopener">X / Twitter ↗</a>
+              <a href="https://github.com/Mrerg7" class="sidebar-link" target="_blank" rel="noopener">GitHub ↗</a>
+              <a href="/rss.xml" class="sidebar-link">RSS Feed ↗</a>
+            </div>
+          </aside>
+
+          <!-- Prose -->
+          <div class="about-prose">
+            <h2>Origin</h2>
+            <p>
+              No bootcamp. No CS degree. I started where most self-taught developers start —
+              with a problem I needed to solve and not enough knowledge to know it was supposed
+              to be hard. That gap between <strong>not knowing and needing to know</strong> is
+              still the most reliable engine I have.
+            </p>
+            <p>
+              I came up through project management, which gave me an unusual lens on software:
+              I think about systems before I think about syntax, about the shape of a problem
+              before I reach for a tool. That cross-disciplinary background is both a constraint
+              and an asset depending on the day.
+            </p>
+
+            <h2>What I Build</h2>
+            <p>
+              Most of what I build lives at the intersection of <strong>infrastructure, automation,
+              and content</strong>. Right now that means Astro sites on Cloudflare Workers,
+              rclone-based cloud storage pipelines, AI-assisted content workflows, and the
+              various scripts and shortcuts that make my Mac feel like an extension of how
+              I actually think.
+            </p>
+            <p>
+              I run several sites — <em>9six3.dev</em>, <em>ergx.me</em>, <em>erg963.one</em>,
+              <em>erg963.foo</em> — each of which is an experiment in design, deployment, or
+              identity. Building and shipping is how I learn. The finished thing matters less
+              than what the process reveals.
+            </p>
+
+            <h2>Why I Write</h2>
+            <p>
+              Writing is how I find out what I actually think. I use it to compress learning —
+              if I can’t explain something clearly in prose, I don’t understand it well enough.
+              The essays here are not tutorials. They’re attempts to reason through things in
+              public, with the expectation that I’ll be wrong about some of it and
+              <strong>that’s fine.</strong>
+            </p>
+            <p>
+              I’m also pursuing a Master of Information Systems Management at UAGC, which is
+              giving me the vocabulary and frameworks to think more rigorously about the systems
+              I build intuitively. The formal and the self-taught are in conversation.
+            </p>
+
+            <h2>On 9six3</h2>
+            <p>
+              The name is a number. Numbers carry weight without explaining themselves.
+              This site is a place to think out loud about technology, code, and artificial
+              intelligence — treated seriously, written carefully, and never dumbed down.
+            </p>
+
+            <div class="cta-block">
+              <p>
+                If something here resonates, the best place to continue the conversation is X.
+                I write there in short form, think out loud, and occasionally say things I’d
+                never put in an essay.
+              </p>
+              <div class="cta-links">
+                <a href={xUrl} class="btn-primary" target="_blank" rel="noopener">Follow @ERG963 →</a>
+                <a href="/essays" class="btn-ghost">Read the Essays</a>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </main>
+
+    <footer>
+      <div class="container">
+        <div class="footer-inner">
+          <p class="footer-copy">&copy; {new Date().getFullYear()} Eric R. Gutierrez &middot; 9six3.dev</p>
+          <div class="footer-links">
+            <a href={xUrl} target="_blank" rel="noopener">X / Twitter</a>
+            <a href="/rss.xml">RSS</a>
+          </div>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

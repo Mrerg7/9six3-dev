@@ -5,18 +5,15 @@ import mdx from '@astrojs/mdx';
 
 const isProd = process.env.CF_PAGES === '1' || process.env.NODE_ENV === 'production';
 
-// https://astro.build/config
 export default defineConfig({
-  // Use Cloudflare adapter only for production builds.
-  // In local dev (npm run dev), Astro runs without the Workers runtime
-  // so the inspector port conflict is avoided entirely.
+  site: 'https://9six3.dev',
   ...(isProd ? {
     output: 'server',
     adapter: cloudflare({
-      imageService: 'passthrough',  // Sharp is not available in Workers runtime
+      platformProxy: { enabled: true },
     }),
   } : {
-    output: 'static',              // Static mode for fast local preview
+    output: 'static',
   }),
   integrations: [mdx()],
 });

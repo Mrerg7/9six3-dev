@@ -4,41 +4,129 @@ on:
   push:
     branches:
       - main
-  workflow_dispatch:   # allows manual trigger from GitHub UI
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:   # manual trigger from GitHub UI
 
 jobs:
-  deploy:
-    name: Build & Deploy
+  # ─────────────────────────────────────────────
+  # PREVIEW — runs on every Pull Request
+  # Deploys to a staging URL, posts it as a PR comment
+  # ─────────────────────────────────────────────
+  preview:
+    name: Preview Deploy
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    if: github.event_name == 'pull_request'
+    permissions:
+      contents: read
+      pull-requests: write   # needed to post the comment
 
     steps:
-      # 1. Checkout source
       - name: Checkout
         uses: actions/checkout@v4
 
-      # 2. Set up Node (matches local dev version)
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
           node-version: '20'
           cache: 'npm'
 
-      # 3. Install dependencies
       - name: Install dependencies
         run: npm ci
 
-      # 4. Build Astro for Cloudflare Workers (SSR mode)
-      - name: Build
+      - name: Build (preview)
         run: npm run build
         env:
           NODE_ENV: production
-          CF_PAGES: '1'          # triggers Cloudflare adapter in astro.config.mjs
+          CF_PAGES: '1'
 
-      # 5. Deploy via Wrangler
-      - name: Deploy to Cloudflare Workers
+      - name: Deploy preview to Cloudflare Workers
+        id: preview_deploy
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: deploy --env production
+          # Deploys to a unique versioned preview URL, not the live domain
+          command: versions upload
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+
+      - name: Comment preview URL on PR
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const {  comments } = await github.rest.issues.listComments({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+            });
+
+            // Delete previous bot preview comments to avoid clutter
+            for (const comment of comments) {
+              if (comment.user.type === 'Bot' && comment.body.includes('🔮 Preview Deploy')) {
+                await github.rest.issues.deleteComment({
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  comment_id: comment.id,
+                });
+              }
+            }
+
+            // Post fresh preview comment
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+              body: [
+                '## 🔮 Preview Deploy — 9six3.dev',
+                '',
+                '| | |',
+                '|---|---|',
+                '| **Branch** | `${{ github.head_ref }}` |',
+                '| **Commit** | `${{ github.event.pull_request.head.sha }}` |',
+                '| **Status** | ✅ Deployed to Cloudflare Workers (versioned preview) |',
+                '',
+                '> This preview is a versioned Worker upload and will not affect the live `9six3.dev` domain until merged to `main`.',
+              ].join('\n')
+            });
+
+  # ─────────────────────────────────────────────
+  # PRODUCTION — runs only on push to main
+  # Deploys to live 9six3.dev
+  # ─────────────────────────────────────────────
+  deploy:
+    name: Production Deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+    environment:
+      name: production
+      url: https://9six3.dev
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build (production)
+        run: npm run build
+        env:
+          NODE_ENV: production
+          CF_PAGES: '1'
+
+      - name: Deploy to Cloudflare Workers (live)
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: deploy

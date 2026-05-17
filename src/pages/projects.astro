@@ -1,0 +1,320 @@
+---
+const xUrl = 'https://x.com/ERG963';
+
+const projects = [
+  {
+    status: 'live',
+    year: '2026',
+    name: '9six3.dev',
+    tagline: 'This site. A self-taught developer’s grimoire on technology, code, and AI.',
+    tags: ['Astro', 'Cloudflare Workers', 'TypeScript'],
+    href: 'https://9six3.dev',
+    repo: 'https://github.com/Mrerg7/9six3-dev',
+  },
+  {
+    status: 'live',
+    year: '2026',
+    name: 'ergx.me',
+    tagline: 'Personal splash page. Dark-first, editorial design on Astro + Cloudflare.',
+    tags: ['Astro', 'Cloudflare', 'Design'],
+    href: 'https://ergx.me',
+    repo: null,
+  },
+  {
+    status: 'live',
+    year: '2026',
+    name: 'erg963.foo',
+    tagline: 'Experimental domain. Lexington theme variant — exploring typography and layout.',
+    tags: ['Astro', 'Cloudflare', 'Lexington'],
+    href: 'https://erg963.foo',
+    repo: null,
+  },
+  {
+    status: 'live',
+    year: '2026',
+    name: 'erg963.one',
+    tagline: '‘Executive briefing’ splash page. Copper accent, warm-neutral editorial design.',
+    tags: ['Astro', 'Cloudflare Workers', 'Design'],
+    href: 'https://erg963.one',
+    repo: 'https://github.com/Mrerg7/ERG963ONE',
+  },
+  {
+    status: 'building',
+    year: '2026',
+    name: 'Automation Workflows',
+    tagline: 'A collection of Bash, rclone, and Raycast scripts for macOS productivity automation.',
+    tags: ['Bash', 'rclone', 'Raycast', 'macOS'],
+    href: null,
+    repo: null,
+  },
+  {
+    status: 'building',
+    year: '2026',
+    name: 'AI Content Pipeline',
+    tagline: 'A personal toolchain for X.com content drafting, scheduling, and distribution using LLM APIs.',
+    tags: ['AI', 'Automation', 'X API'],
+    href: null,
+    repo: null,
+  },
+];
+
+const statusLabel: Record<string, string> = {
+  live: 'Live',
+  building: 'Building',
+  archived: 'Archived',
+};
+
+const statusColor: Record<string, string> = {
+  live: '#22d3ee',
+  building: '#7c3aed',
+  archived: '#374151',
+};
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="What I’ve made, how it was built, and what I learned along the way." />
+    <title>Projects — 9six3.dev</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;1,300&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+    <style>
+      *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+      :root {
+        --bg:#09090f; --bg-2:#10101a; --bg-3:#16162a; --border:#1e1e35;
+        --accent:#7c3aed; --cyan:#22d3ee; --text:#e2e8f0; --muted:#6b7280; --dim:#374151;
+        --ff-head:'Syne',sans-serif; --ff-body:'DM Sans',sans-serif; --ff-mono:'JetBrains Mono',monospace;
+      }
+      html { background:var(--bg); color:var(--text); font-family:var(--ff-body); }
+      body { min-height:100svh; display:flex; flex-direction:column; font-weight:300; line-height:1.7; }
+      .container { width:100%; max-width:900px; margin:0 auto; padding:0 1.5rem; }
+
+      /* Header */
+      header { padding:2rem 0; border-bottom:1px solid var(--border); }
+      .header-inner { display:flex; justify-content:space-between; align-items:center; }
+      .logo { font-family:var(--ff-head); font-weight:800; font-size:1.1rem; color:var(--text); text-decoration:none; letter-spacing:-0.02em; }
+      .logo span { color:var(--accent); }
+      nav { display:flex; gap:1.75rem; }
+      nav a { font-family:var(--ff-mono); font-size:0.72rem; color:var(--muted); text-decoration:none; letter-spacing:0.08em; text-transform:uppercase; transition:color 0.2s; }
+      nav a:hover { color:var(--cyan); }
+      nav a[aria-current] { color:var(--text); }
+
+      /* Page head */
+      .page-head { padding:5rem 0 3.5rem; border-bottom:1px solid var(--border); margin-bottom:4rem; }
+      .page-label { font-family:var(--ff-mono); font-size:0.7rem; color:var(--accent); letter-spacing:0.15em; text-transform:uppercase; margin-bottom:1rem; display:flex; align-items:center; gap:0.6rem; }
+      .page-label::before { content:''; display:block; width:24px; height:1px; background:var(--accent); }
+      h1 { font-family:var(--ff-head); font-size:clamp(2rem,5vw,3.5rem); font-weight:800; letter-spacing:-0.03em; line-height:1.1; margin-bottom:1rem; }
+      .page-sub { font-size:1rem; color:var(--muted); max-width:480px; }
+
+      /* Projects */
+      .projects-body { padding-bottom:6rem; }
+
+      .project-card {
+        border-top:1px solid var(--border);
+        padding:2rem 0;
+        display:grid;
+        grid-template-columns:90px 1fr auto;
+        gap:2rem;
+        align-items:start;
+      }
+
+      .project-card:last-child { border-bottom:1px solid var(--border); }
+
+      .project-year {
+        font-family:var(--ff-mono);
+        font-size:0.7rem;
+        color:var(--dim);
+        letter-spacing:0.04em;
+        padding-top:0.2rem;
+      }
+
+      .project-body { flex:1; }
+
+      .project-title-row {
+        display:flex;
+        align-items:center;
+        gap:0.75rem;
+        margin-bottom:0.5rem;
+        flex-wrap:wrap;
+      }
+
+      .project-name {
+        font-family:var(--ff-head);
+        font-weight:700;
+        font-size:1.05rem;
+        color:var(--text);
+        letter-spacing:-0.01em;
+      }
+
+      .status-dot {
+        display:inline-flex;
+        align-items:center;
+        gap:0.35rem;
+        font-family:var(--ff-mono);
+        font-size:0.6rem;
+        letter-spacing:0.1em;
+        text-transform:uppercase;
+      }
+
+      .status-dot::before {
+        content:'';
+        display:block;
+        width:5px;
+        height:5px;
+        border-radius:50%;
+        background:currentColor;
+      }
+
+      .project-tagline {
+        font-size:0.9rem;
+        color:var(--muted);
+        line-height:1.65;
+        margin-bottom:0.85rem;
+      }
+
+      .project-tags {
+        display:flex;
+        gap:0.4rem;
+        flex-wrap:wrap;
+      }
+
+      .tag {
+        font-family:var(--ff-mono);
+        font-size:0.6rem;
+        color:var(--muted);
+        background:var(--bg-3);
+        border:1px solid var(--border);
+        padding:0.15rem 0.5rem;
+        letter-spacing:0.06em;
+        text-transform:lowercase;
+      }
+
+      .project-links {
+        display:flex;
+        flex-direction:column;
+        gap:0.5rem;
+        align-items:flex-end;
+        flex-shrink:0;
+      }
+
+      .project-link {
+        font-family:var(--ff-mono);
+        font-size:0.65rem;
+        color:var(--muted);
+        text-decoration:none;
+        letter-spacing:0.06em;
+        text-transform:uppercase;
+        display:flex;
+        align-items:center;
+        gap:0.3rem;
+        transition:color 0.2s;
+        white-space:nowrap;
+      }
+
+      .project-link:hover { color:var(--cyan); }
+
+      .project-link.primary { color:var(--text); }
+      .project-link.primary:hover { color:var(--cyan); }
+
+      /* Footer */
+      footer { margin-top:auto; border-top:1px solid var(--border); padding:2rem 0; }
+      .footer-inner { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem; }
+      .footer-copy { font-family:var(--ff-mono); font-size:0.7rem; color:var(--dim); letter-spacing:0.04em; }
+      .footer-links { display:flex; gap:1.5rem; }
+      .footer-links a { font-family:var(--ff-mono); font-size:0.7rem; color:var(--muted); text-decoration:none; transition:color 0.2s; }
+      .footer-links a:hover { color:var(--cyan); }
+
+      @media (max-width:640px) {
+        .project-card { grid-template-columns:1fr; gap:0.75rem; }
+        .project-links { flex-direction:row; align-items:flex-start; }
+        nav { gap:1rem; }
+      }
+    </style>
+  </head>
+
+  <body>
+    <header>
+      <div class="container">
+        <div class="header-inner">
+          <a href="/" class="logo">9six3<span>.</span>dev</a>
+          <nav>
+            <a href="/essays">Essays</a>
+            <a href="/notes">Notes</a>
+            <a href="/stack">Stack</a>
+            <a href="/projects" aria-current>Projects</a>
+            <a href="/about">About</a>
+          </nav>
+        </div>
+      </div>
+    </header>
+
+    <div class="page-head">
+      <div class="container">
+        <p class="page-label">Work</p>
+        <h1>Projects</h1>
+        <p class="page-sub">What I’ve made, how it was built, and what I learned along the way.</p>
+      </div>
+    </div>
+
+    <main>
+      <div class="container">
+        <div class="projects-body">
+          {projects.map((p) => (
+            <div class="project-card">
+              <span class="project-year">{p.year}</span>
+
+              <div class="project-body">
+                <div class="project-title-row">
+                  <span class="project-name">{p.name}</span>
+                  <span
+                    class="status-dot"
+                    style={`color:${statusColor[p.status]}`}
+                  >
+                    {statusLabel[p.status]}
+                  </span>
+                </div>
+                <p class="project-tagline">{p.tagline}</p>
+                <div class="project-tags">
+                  {p.tags.map((t) => <span class="tag">{t}</span>)}
+                </div>
+              </div>
+
+              <div class="project-links">
+                {p.href && (
+                  <a href={p.href} class="project-link primary" target="_blank" rel="noopener">
+                    Visit ↗
+                  </a>
+                )}
+                {p.repo && (
+                  <a href={p.repo} class="project-link" target="_blank" rel="noopener">
+                    GitHub ↗
+                  </a>
+                )}
+                {!p.href && !p.repo && (
+                  <span class="project-link" style="color:var(--dim); cursor:default;">Soon</span>
+                )}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </main>
+
+    <footer>
+      <div class="container">
+        <div class="footer-inner">
+          <p class="footer-copy">&copy; {new Date().getFullYear()} Eric R. Gutierrez &middot; 9six3.dev</p>
+          <div class="footer-links">
+            <a href={xUrl} target="_blank" rel="noopener">X / Twitter</a>
+            <a href="/rss.xml">RSS</a>
+          </div>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

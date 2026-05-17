@@ -1,0 +1,271 @@
+---
+const xUrl = 'https://x.com/ERG963';
+
+const categories = [
+  {
+    label: 'Runtime & Deployment',
+    glyph: '⬡',
+    items: [
+      { name: 'Cloudflare Workers', desc: 'Edge SSR runtime. Every page rendered at the nearest PoP worldwide.', href: 'https://workers.cloudflare.com' },
+      { name: 'Cloudflare D1', desc: 'Serverless SQLite at the edge. Used for post metadata and future analytics.', href: 'https://developers.cloudflare.com/d1' },
+      { name: 'Cloudflare KV', desc: 'Key-value store for caching rendered fragments and config.', href: 'https://developers.cloudflare.com/kv' },
+      { name: 'Cloudflare R2', desc: 'Object storage for images and static assets — no egress fees.', href: 'https://developers.cloudflare.com/r2' },
+      { name: 'Wrangler CLI', desc: 'Local dev, deployment, and secrets management for the Workers ecosystem.', href: 'https://developers.cloudflare.com/workers/wrangler' },
+    ],
+  },
+  {
+    label: 'Framework & Build',
+    glyph: '◈',
+    items: [
+      { name: 'Astro 5', desc: 'Islands architecture. Ship zero JS by default, hydrate only what needs it.', href: 'https://astro.build' },
+      { name: 'MDX', desc: 'Markdown + JSX for rich essay content with embedded components.', href: 'https://mdxjs.com' },
+      { name: 'TypeScript', desc: 'Strict types across all Astro components and content collection schemas.', href: 'https://typescriptlang.org' },
+      { name: 'Vite', desc: 'The underlying bundler powering Astro — fast HMR and optimized production output.', href: 'https://vitejs.dev' },
+    ],
+  },
+  {
+    label: 'Design & Typography',
+    glyph: '⬤',
+    items: [
+      { name: 'Syne', desc: 'Geometric display typeface used for all headings. Slightly alien, very intentional.', href: 'https://fonts.google.com/specimen/Syne' },
+      { name: 'DM Sans', desc: 'Body text. Variable, clean, readable at long-form essay lengths.', href: 'https://fonts.google.com/specimen/DM+Sans' },
+      { name: 'JetBrains Mono', desc: 'All monospace UI elements — labels, nav, code blocks. Ligatures enabled.', href: 'https://jetbrains.com/lp/mono' },
+      { name: 'CSS Custom Properties', desc: 'Design tokens as CSS variables. No framework, no runtime overhead.', href: '#' },
+    ],
+  },
+  {
+    label: 'AI & Automation',
+    glyph: '◯',
+    items: [
+      { name: 'Workers AI', desc: 'On-edge LLM inference via Cloudflare — no round-trips to external APIs for lightweight tasks.', href: 'https://developers.cloudflare.com/workers-ai' },
+      { name: 'Perplexity AI', desc: 'Research and ideation. Used for distilling complex topics before writing.', href: 'https://perplexity.ai' },
+      { name: 'Raycast', desc: 'macOS launcher with AI extensions. Powers my daily automation workflows.', href: 'https://raycast.com' },
+      { name: 'rclone', desc: 'Cloud storage sync and mounting across providers. Obsessively configured.', href: 'https://rclone.org' },
+    ],
+  },
+  {
+    label: 'Dev Environment',
+    glyph: '▸',
+    items: [
+      { name: 'macOS', desc: 'Primary development machine. Optimized heavily — dotfiles, shortcuts, automation.', href: '#' },
+      { name: 'VS Code', desc: 'Editor. Minimal extensions, dark theme, JetBrains Mono at 14px.', href: 'https://code.visualstudio.com' },
+      { name: 'Brave Browser', desc: 'Default browser. Privacy-first, built-in ad blocking, Chromium DevTools.', href: 'https://brave.com' },
+      { name: 'GitHub Actions', desc: 'CI/CD. Every push to main auto-deploys to Cloudflare Workers.', href: 'https://github.com/features/actions' },
+    ],
+  },
+  {
+    label: 'Content & Publishing',
+    glyph: '◻',
+    items: [
+      { name: 'X / Twitter', desc: 'Primary distribution channel. Short-form signals and building in public.', href: xUrl },
+      { name: 'Readwise Reader', desc: 'RSS feed management and long-form reading. Everything worth saving goes here.', href: 'https://readwise.io/read' },
+      { name: 'Apple Notes', desc: 'First drafts, raw capture. Syncs across all devices instantly.', href: '#' },
+      { name: 'Obsidian', desc: 'Second brain for permanent notes, linked ideas, and essay outlines.', href: 'https://obsidian.md' },
+    ],
+  },
+];
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Every tool, dotfile, and workflow that powers how I build — fully documented." />
+    <title>Stack — 9six3.dev</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;1,300&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+    <style>
+      *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+      :root {
+        --bg:#09090f; --bg-2:#10101a; --bg-3:#16162a; --border:#1e1e35;
+        --accent:#7c3aed; --accent-glow:rgba(124,58,237,0.18); --cyan:#22d3ee;
+        --text:#e2e8f0; --muted:#6b7280; --dim:#374151;
+        --ff-head:'Syne',sans-serif; --ff-body:'DM Sans',sans-serif; --ff-mono:'JetBrains Mono',monospace;
+      }
+      html { background:var(--bg); color:var(--text); font-family:var(--ff-body); }
+      body { min-height:100svh; display:flex; flex-direction:column; font-weight:300; line-height:1.7; }
+      .container { width:100%; max-width:900px; margin:0 auto; padding:0 1.5rem; }
+
+      /* Header */
+      header { padding:2rem 0; border-bottom:1px solid var(--border); }
+      .header-inner { display:flex; justify-content:space-between; align-items:center; }
+      .logo { font-family:var(--ff-head); font-weight:800; font-size:1.1rem; color:var(--text); text-decoration:none; letter-spacing:-0.02em; }
+      .logo span { color:var(--accent); }
+      nav { display:flex; gap:1.75rem; }
+      nav a { font-family:var(--ff-mono); font-size:0.72rem; color:var(--muted); text-decoration:none; letter-spacing:0.08em; text-transform:uppercase; transition:color 0.2s; }
+      nav a:hover { color:var(--cyan); }
+      nav a[aria-current] { color:var(--text); }
+
+      /* Page head */
+      .page-head { padding:5rem 0 3.5rem; border-bottom:1px solid var(--border); margin-bottom:4rem; }
+      .page-label { font-family:var(--ff-mono); font-size:0.7rem; color:var(--accent); letter-spacing:0.15em; text-transform:uppercase; margin-bottom:1rem; display:flex; align-items:center; gap:0.6rem; }
+      .page-label::before { content:''; display:block; width:24px; height:1px; background:var(--accent); }
+      h1 { font-family:var(--ff-head); font-size:clamp(2rem,5vw,3.5rem); font-weight:800; letter-spacing:-0.03em; line-height:1.1; margin-bottom:1rem; }
+      .page-sub { font-size:1rem; color:var(--muted); max-width:480px; }
+
+      /* Stack body */
+      .stack-body { padding-bottom:6rem; }
+
+      .category { margin-bottom:4rem; }
+
+      .category-header {
+        display:flex;
+        align-items:center;
+        gap:0.75rem;
+        border-top:1px solid var(--border);
+        padding-top:1rem;
+        margin-bottom:1.5rem;
+      }
+
+      .category-glyph { color:var(--accent); font-size:1rem; opacity:0.8; }
+
+      .category-label {
+        font-family:var(--ff-mono);
+        font-size:0.65rem;
+        color:var(--muted);
+        letter-spacing:0.12em;
+        text-transform:uppercase;
+      }
+
+      .items-grid {
+        display:grid;
+        grid-template-columns:repeat(auto-fill, minmax(320px, 1fr));
+        gap:1px;
+        background:var(--border);
+        border:1px solid var(--border);
+      }
+
+      .stack-item {
+        background:var(--bg-2);
+        padding:1.5rem;
+        text-decoration:none;
+        display:block;
+        transition:background 0.15s;
+        position:relative;
+        overflow:hidden;
+      }
+
+      .stack-item::after {
+        content:'';
+        position:absolute;
+        bottom:0; left:0;
+        width:0; height:2px;
+        background:var(--accent);
+        transition:width 0.3s ease;
+      }
+
+      .stack-item:hover { background:var(--bg-3); }
+      .stack-item:hover::after { width:100%; }
+      .stack-item[href='#'] { cursor:default; }
+      .stack-item[href='#']:hover::after { width:0; }
+
+      .item-name {
+        font-family:var(--ff-head);
+        font-weight:700;
+        font-size:0.95rem;
+        color:var(--text);
+        letter-spacing:-0.01em;
+        margin-bottom:0.4rem;
+        display:flex;
+        align-items:center;
+        justify-content:space-between;
+      }
+
+      .item-link-icon {
+        font-size:0.75rem;
+        color:var(--dim);
+        transition:color 0.2s;
+        opacity:0;
+      }
+
+      .stack-item:not([href='#']):hover .item-link-icon { opacity:1; color:var(--cyan); }
+
+      .item-desc { font-size:0.85rem; color:var(--muted); line-height:1.65; }
+
+      /* Footer */
+      footer { margin-top:auto; border-top:1px solid var(--border); padding:2rem 0; }
+      .footer-inner { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem; }
+      .footer-copy { font-family:var(--ff-mono); font-size:0.7rem; color:var(--dim); letter-spacing:0.04em; }
+      .footer-links { display:flex; gap:1.5rem; }
+      .footer-links a { font-family:var(--ff-mono); font-size:0.7rem; color:var(--muted); text-decoration:none; transition:color 0.2s; }
+      .footer-links a:hover { color:var(--cyan); }
+
+      @media (max-width:540px) {
+        .items-grid { grid-template-columns:1fr; }
+        nav { gap:1rem; }
+      }
+    </style>
+  </head>
+
+  <body>
+    <header>
+      <div class="container">
+        <div class="header-inner">
+          <a href="/" class="logo">9six3<span>.</span>dev</a>
+          <nav>
+            <a href="/essays">Essays</a>
+            <a href="/notes">Notes</a>
+            <a href="/stack" aria-current>Stack</a>
+            <a href="/projects">Projects</a>
+            <a href="/about">About</a>
+          </nav>
+        </div>
+      </div>
+    </header>
+
+    <div class="page-head">
+      <div class="container">
+        <p class="page-label">Tools</p>
+        <h1>The Stack</h1>
+        <p class="page-sub">Every tool, runtime, and workflow that powers how I build — fully documented and honestly assessed.</p>
+      </div>
+    </div>
+
+    <main>
+      <div class="container">
+        <div class="stack-body">
+          {categories.map((cat) => (
+            <div class="category">
+              <div class="category-header">
+                <span class="category-glyph">{cat.glyph}</span>
+                <span class="category-label">{cat.label}</span>
+              </div>
+              <div class="items-grid">
+                {cat.items.map((item) => (
+                  <a
+                    href={item.href}
+                    class="stack-item"
+                    target={item.href !== '#' ? '_blank' : undefined}
+                    rel={item.href !== '#' ? 'noopener noreferrer' : undefined}
+                  >
+                    <div class="item-name">
+                      {item.name}
+                      {item.href !== '#' && <span class="item-link-icon">↗</span>}
+                    </div>
+                    <p class="item-desc">{item.desc}</p>
+                  </a>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </main>
+
+    <footer>
+      <div class="container">
+        <div class="footer-inner">
+          <p class="footer-copy">&copy; {new Date().getFullYear()} Eric R. Gutierrez &middot; 9six3.dev</p>
+          <div class="footer-links">
+            <a href={xUrl} target="_blank" rel="noopener">X / Twitter</a>
+            <a href="/rss.xml">RSS</a>
+          </div>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

@@ -1,17 +1,28 @@
 ---
-import { getCollection, getEntry } from 'astro:content';
+import { getCollection, getEntry, render } from 'astro:content';
+import type { CollectionEntry } from 'astro:content';
 
+// Static builds pre-render each essay. Server output (Cloudflare) ignores
+// getStaticPaths and renders on demand from Astro.params.slug.
 export async function getStaticPaths() {
   const essays = await getCollection('essays', ({ data }) => !data.draft);
-  return essays.map((essay) => ({ params: { slug: essay.slug }, props: { essay } }));
+  return essays.map((essay) => ({ params: { slug: essay.id }, props: { essay } }));
 }
-
-const { essay } = Astro.props;
-const { Content } = await essay.render();
 
 function formatDate(date: Date) {
   return date.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
 }
+
+const { essay: essayFromProps } = Astro.props as { essay?: CollectionEntry<'essays'> };
+const slug = typeof Astro.params.slug === 'string' ? Astro.params.slug : undefined;
+const lookedUp = essayFromProps ?? (slug ? await getEntry('essays', slug) : undefined);
+const essay = lookedUp && !lookedUp.data.draft ? lookedUp : undefined;
+
+if (!essay) {
+  return new Response(null, { status: 404, statusText: 'Not Found' });
+}
+
+const { Content } = await render(essay);
 ---
 
 <!doctype html>

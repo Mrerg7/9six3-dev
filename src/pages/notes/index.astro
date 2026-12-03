@@ -195,7 +195,7 @@ function formatDate(date: Date) {
                 <p class="month-label">{month}</p>
                 <div class="notes-list">
                   {monthNotes.map((note) => (
-                    <a href={`/notes/${note.slug}`} class="note-row">
+                    <a href={`/notes/${note.id}`} class="note-row">
                       <span class="note-date">{formatDate(note.data.pubDate)}</span>
                       <div>
                         <p class="note-title">{note.data.title}</p>

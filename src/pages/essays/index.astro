@@ -311,7 +311,7 @@ function formatDate(date: Date) {
           <>
             <p class="section-label">Featured</p>
             {featured.slice(0, 1).map((essay) => (
-              <a href={`/essays/${essay.slug}`} class="featured-essay">
+              <a href={`/essays/${essay.id}`} class="featured-essay">
                 <p class="featured-badge">⬡ Featured Essay</p>
                 <h2 class="featured-title">{essay.data.title}</h2>
                 <p class="featured-tagline">{essay.data.tagline}</p>
@@ -335,7 +335,7 @@ function formatDate(date: Date) {
             <p class="section-label">{featured.length > 0 ? 'All Essays' : 'All'}</p>
             <div class="essay-list">
               {rest.map((essay) => (
-                <a href={`/essays/${essay.slug}`} class="essay-row">
+                <a href={`/essays/${essay.id}`} class="essay-row">
                   <span class="essay-row-date">{formatDate(essay.data.pubDate)}</span>
                   <div class="essay-row-body">
                     <p class="essay-row-title">{essay.data.title}</p>
